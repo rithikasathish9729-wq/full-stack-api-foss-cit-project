@@ -1,0 +1,32 @@
+{
+  "name": "foss-cit-observability-api",
+  "version": "1.0.0",
+  "description": "Full-Stack API Observability project - Node.js REST API instrumented with OpenTelemetry (traces, metrics, logs) via OTLP Collector, Tempo/Jaeger, Prometheus, Loki and Grafana.",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node -r ./src/tracing.js src/server.js",
+    "dev": "node -r ./src/tracing.js src/server.js",
+    "load": "node scripts/generate-load.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/sdk-node": "^0.52.1",
+    "@opentelemetry/auto-instrumentations-node": "^0.49.1",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.52.1",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.52.1",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.52.1",
+    "@opentelemetry/sdk-metrics": "^1.25.1",
+    "@opentelemetry/sdk-logs": "^0.52.1",
+    "@opentelemetry/api-logs": "^0.52.1",
+    "@opentelemetry/resources": "^1.25.1",
+    "@opentelemetry/semantic-conventions": "^1.25.1",
+    "@opentelemetry/winston-transport": "^0.4.0",
+    "winston": "^3.13.0"
+  },
+  "devDependencies": {
+    "node-fetch": "^2.7.0"
+  }
+}

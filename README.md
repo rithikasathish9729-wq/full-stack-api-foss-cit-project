@@ -140,32 +140,9 @@ if you want telemetry to land somewhere.)
 | POST   | `/api/cart`           | Add an item to a cart                                |
 | POST   | `/api/checkout`       | **Deliberately slow** "Buy Now" endpoint. Body: `{ userId, items: [{productId, quantity}], slow?: boolean }`. `slow: true` forces the ~3s payment-gateway delay. |
 
-## 6. The demo workflow (what to show in the presentation)
 
-1. **Generate traffic**: `npm run load` (or the single `curl` above).
-2. **Find the slow trace** — in Grafana, go to **Explore → Tempo**, and
-   either search by duration (`{ duration > 2s }`) or click a slow request
-   from the dashboard. Open the trace.
-3. **Read the trace** — the trace for `POST /api/checkout` shows two child
-   spans: `inventory.check` (fast, ~15-50ms) and `payment.process` (the slow
-   one, ~2.5-3.5s when triggered). Span attributes on `payment.process`
-   include `app.payment_provider`, `app.simulated_slow_path`, and
-   `app.duration_ms`, plus `payment_gateway.retry` / `payment_gateway.confirmed`
-   span events — this is the evidence for *why* it was slow.
-4. **Pivot to metrics** — from the trace panel, use "Trace to metrics" (or
-   open the dashboard panel "Checkout sub-operation latency: inventory vs
-   payment") to see the `payment.process` p95 latency spiking across many
-   requests, not just this one — i.e. it's systemic, not a one-off.
-5. **Pivot to logs** — click "Trace to logs" on the span (or the Loki panel
-   on the dashboard, filtered by `trace_id`) to see the structured
-   `checkout started` / `checkout completed` log lines for that exact
-   request, correlated via `trace_id`/`span_id`.
-6. **Show the dashboard** — the provisioned Grafana dashboard
-   ("FOSS CIT - Shopping API Observability") gives request rate, orders
-   processed/failed, p95 latency by route, and the inventory-vs-payment
-   latency comparison, plus a live Loki log panel.
 
-## 7. Useful Grafana queries
+## 6. Useful Grafana queries
 
 **Explore → Tempo:**
 ```
@@ -182,7 +159,7 @@ histogram_quantile(0.95, sum(rate(payment_processing_duration_milliseconds_bucke
 {service_name="shopping-api"} |= "checkout"
 ```
 
-## 8. Swapping Tempo for Jaeger
+## 7. Swapping Tempo for Jaeger
 
 The brief allows either backend. To use Jaeger instead of Tempo:
 
@@ -205,7 +182,7 @@ The brief allows either backend. To use Jaeger instead of Tempo:
    the Jaeger UI directly at `http://localhost:16686` instead of Grafana's
    Tempo/Explore view.
 
-## 9. Deploying / live demo
+## 8. Deploying / live demo
 
 This stack is designed to run locally via Docker Compose (as the brief
 allows — "a paid cloud monitoring service is not required"). For the
@@ -218,7 +195,7 @@ submission:
   a short screen capture walking through section 6 above, and link that
   recording, along with these setup instructions, in your submission.
 
-## 10. Troubleshooting
+## 9. Troubleshooting
 
 - **No data in Grafana**: confirm all containers are up
   (`docker compose ps`), and that `shopping-api` logs show no connection
